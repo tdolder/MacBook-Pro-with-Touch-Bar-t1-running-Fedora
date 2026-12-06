@@ -1,0 +1,25 @@
+#!/bin/sh
+# /usr/lib/systemd/system-sleep/mbp-sleep-fix
+# Unload drivers that block resume on MacBookPro14,2 and reload them afterwards.
+case "$1" in
+  pre)
+    modprobe -r apple_ib_tb apple_ibridge 2>/dev/null
+    modprobe -r brcmfmac_wcc brcmfmac 2>/dev/null
+    modprobe -r thunderbolt 2>/dev/null
+    ;;
+  post)
+    modprobe thunderbolt
+    modprobe brcmfmac
+    sleep 2
+    modprobe apple-ibridge
+    modprobe apple-ib-tb
+    sleep 1
+    for d in /sys/bus/hid/drivers/hid-generic/0003:05AC:8600.*; do
+      [ -e "$d" ] || continue
+      id=$(basename "$d")
+      echo "$id" > /sys/bus/hid/drivers/hid-generic/unbind
+      echo "$id" > /sys/bus/hid/drivers/apple-ibridge-hid/bind
+    done
+    ;;
+esac
+exit 0

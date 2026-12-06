@@ -1,0 +1,2 @@
+# Apple NVMe SSD (106b:2003) cannot return from D3cold
+ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x106b", ATTR{device}=="0x2003", ATTR{d3cold_allowed}="0"
